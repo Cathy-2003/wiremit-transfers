@@ -160,3 +160,54 @@ def test_customer_with_no_transfers_gets_empty_list(client):
     r = client.get("/customers/4/transfers")  # Nyasha, never sent a transfer
     assert r.status_code == 200
     assert r.json() == []
+
+# ---------- GET /customers, recipients, summary (used by the web page) ----------
+
+def test_list_customers(client):
+    r = client.get("/customers")
+    assert r.status_code == 200
+    assert [c["id"] for c in r.json()] == [1, 2, 3, 4]
+    assert r.json()[0]["fullName"] == "Tendai Moyo"
+
+
+def test_list_recipients_only_returns_that_customers(client):
+    r = client.get("/customers/1/recipients")
+    assert r.status_code == 200
+    assert {x["id"] for x in r.json()} == {1, 2}
+
+
+def test_recipients_unknown_customer_returns_404(client):
+    assert client.get("/customers/99/recipients").status_code == 404
+
+
+def test_summary_for_customer_with_no_transfers(client):
+    r = client.get("/customers/4/summary")
+    assert r.status_code == 200
+    assert r.json() == {
+        "totalTransferred": "0",
+        "totalFees": "0",
+        "transferCount": 0,
+    }
+
+
+def test_summary_grows_after_a_new_transfer(client):
+    before = client.get("/customers/1/summary").json()
+    client.post(
+        "/transfers", json={"customerId": 1, "recipientId": 1, "amount": "100.00"}
+    )
+    after = client.get("/customers/1/summary").json()
+    assert float(after["totalTransferred"]) - float(before["totalTransferred"]) == 100
+    assert float(after["totalFees"]) - float(before["totalFees"]) == 3
+    assert after["transferCount"] == before["transferCount"] + 1
+
+
+def test_summary_ignores_cancelled_transfers(client):
+    before = client.get("/customers/1/summary").json()
+    client.patch("/transfers/5/cancel")  # seed transfer 5 is PENDING, 66.67
+    after = client.get("/customers/1/summary").json()
+    assert float(before["totalTransferred"]) - float(after["totalTransferred"]) == pytest.approx(66.67)
+    assert after["transferCount"] == before["transferCount"] - 1
+
+
+def test_summary_unknown_customer_returns_404(client):
+    assert client.get("/customers/99/summary").status_code == 404    

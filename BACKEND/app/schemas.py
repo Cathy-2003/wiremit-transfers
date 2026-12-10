@@ -24,3 +24,23 @@ class TransferOut(BaseModel):
     total: Decimal
     status: str
     createdAt: datetime
+
+
+from typing import Optional
+
+
+class CustomerOut(BaseModel):
+    id: int
+    fullName: str
+
+
+class RecipientOut(BaseModel):
+    id: int
+    fullName: str
+    phone: Optional[str] = None
+
+
+class SummaryOut(BaseModel):
+    totalTransferred: Decimal
+    totalFees: Decimal
+    transferCount: int    
