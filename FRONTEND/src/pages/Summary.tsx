@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api, money } from '../api'
 import type { Summary as S } from '../api'
 import { useCustomer } from '../context'
 
-export default function Summary() {
+export default function Summary({ refreshKey }: { refreshKey: number }) {
   const { customer } = useCustomer()
   const [data, setData] = useState<S | null>(null)
   const [error, setError] = useState('')
@@ -12,10 +11,7 @@ export default function Summary() {
   useEffect(() => {
     if (!customer) return
     api.summary(customer.id).then(setData).catch((e) => setError(e.message))
-  }, [customer])
-
-  if (!customer)
-    return <p>Please <Link className="text-blue-700 underline" to="/customers">select a customer</Link> first.</p>
+  }, [customer, refreshKey])
 
   const month = new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' })
   const cards: [string, string][] = data
@@ -27,8 +23,8 @@ export default function Summary() {
     : []
 
   return (
-    <div className="rounded-lg bg-white p-5 shadow">
-      <h1 className="text-2xl font-bold">Monthly Summary</h1>
+    <section className="rounded-lg bg-white p-5 shadow">
+      <h2 className="text-xl font-bold">Monthly Summary</h2>
       <p className="mb-4 text-sm text-slate-500">
         {month}. Counts PAID and PENDING transfers only. This is not an account balance.
       </p>
@@ -41,6 +37,6 @@ export default function Summary() {
           </div>
         ))}
       </div>
-    </div>
+    </section>
   )
 }
