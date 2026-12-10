@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets (we commit .env.example, never .env)
+.env
+
+# Node (for the frontend later)
+node_modules/
+dist/
+
+# Editor and OS
+.vscode/
+.DS_Store
