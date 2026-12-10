@@ -9,6 +9,7 @@ services:
       - "${DB_HOST_PORT:-5433}:5432"
     volumes:
       # Files in this folder run automatically on the first start, in name order
+      - ./DATABASE/create_test_db.sql:/docker-entrypoint-initdb.d/00-create-test-db.sql:ro
       - ./DATABASE/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./DATABASE/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
       - pgdata:/var/lib/postgresql/data

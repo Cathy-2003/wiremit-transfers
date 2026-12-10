@@ -6,7 +6,7 @@ It has a PostgreSQL database, a FastAPI backend, and a simple web page (installa
 
 ## Where I focused
 
-Backend and data. That's where most of the marks are, so I spent my time on the schema, the API validation and tests that run against a real PostgreSQL database. The web page is a thin layer on top of the API.
+Backend and data. So I spent my time on the schema, the API validation and tests that run against a real PostgreSQL database. The web page is a thin layer on top of the API.
 
 ## How to run it
 
@@ -22,7 +22,7 @@ Step 2. Start the database and the API:
 
     docker compose up --build
 
-The database loads `DATABASE/schema.sql` and `DATABASE/seed.sql` on first start. The API runs on http://localhost:8000 and the docs are at http://localhost:8000/docs.
+On first start the database creates an empty `wiremit_test` database for the tests, then loads `DATABASE/schema.sql` and `DATABASE/seed.sql` into the main one. The API runs on http://localhost:8000 and the docs are at http://localhost:8000/docs.
 
 Step 3. Check it works. `curl http://localhost:8000/health` should return `{"status":"ok"}`. On PowerShell use `Invoke-RestMethod http://localhost:8000/health`.
 
@@ -38,13 +38,9 @@ To go back to the sample data, run `docker compose down -v` and then `docker com
 
 ## Running the tests
 
-The API tests use their own database called `wiremit_test`. Before every test it gets rebuilt from `schema.sql` and `seed.sql`, so the tests don't affect each other or the main data.
+The API tests use their own database called `wiremit_test`, which Docker Compose creates automatically the first time the database starts. Before every test it gets rebuilt from `schema.sql` and `seed.sql`, so the tests don't affect each other or the main data. If you started Compose before this was added, run `docker compose down -v` once and start it again.
 
-With `docker compose up` running, create the test database once. `down -v` deletes it, so you'll need to do this again after a reset:
-
-    docker compose exec db psql -U postgres -c "CREATE DATABASE wiremit_test;"
-
-Then:
+With `docker compose up` running:
 
     cd BACKEND
     python -m venv .venv
@@ -114,11 +110,10 @@ I rewrote it with `Decimal`, a 0.03 rate, `max(fee, 2.00)` for the minimum, and 
 
 - The web page isn't in Docker Compose yet, so it runs with `npm run dev`.
 - The web page has no automated tests.
-- `wiremit_test` has to be created by hand after a `down -v`.
 
 ## What I'd do next
 
-- Put the frontend in Docker Compose and create `wiremit_test` automatically.
+- Put the frontend in Docker Compose.
 - Add authentication so customers only see their own transfers.
 - Add idempotency keys to POST /transfers so a retry can't create a duplicate.
 - Pagination on the transfer list.
